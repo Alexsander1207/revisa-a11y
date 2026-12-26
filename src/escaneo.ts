@@ -44,7 +44,9 @@ export async function correrAxeEnVentana(
 
 /** Página mínima que necesitamos de Playwright (facilita los tests). */
 export interface PaginaNavegador {
-  goto(url: string, op: { waitUntil: 'networkidle'; timeout: number }): Promise<unknown>;
+  goto(url: string, op: { waitUntil: 'load'; timeout: number }): Promise<unknown>;
+  waitForLoadState(estado: 'networkidle', op: { timeout: number }): Promise<unknown>;
+  waitForTimeout(ms: number): Promise<unknown>;
   addScriptTag(op: { content: string }): Promise<unknown>;
   evaluate<R, A>(fn: (arg: A) => R | Promise<R>, arg: A): Promise<R>;
 }
@@ -55,7 +57,14 @@ export async function escanearUrl(
   params: ParametrosAxe,
   timeoutMs = 60_000,
 ): Promise<AxeResults> {
-  await pagina.goto(url, { waitUntil: 'networkidle', timeout: timeoutMs });
+  await pagina.goto(url, { waitUntil: 'load', timeout: timeoutMs });
+  // Muchas SPA nunca quedan sin tráfico (cámara, PWA, sondeos): esperamos un rato y seguimos.
+  try {
+    await pagina.waitForLoadState('networkidle', { timeout: 10_000 });
+  } catch {
+    // Sin red quieta tras 10 s: revisamos igual.
+  }
+  await pagina.waitForTimeout(1_000);
   await pagina.addScriptTag({ content: codigoAxe() });
   return pagina.evaluate(async ({ locale, etiquetas }: ParametrosAxe) => {
     const w = window as unknown as { axe: typeof import('axe-core') };

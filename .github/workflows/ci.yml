@@ -13,8 +13,8 @@ jobs:
   pruebas:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: npm
@@ -30,7 +30,7 @@ jobs:
     # Corre la propia Action en Chromium real contra las páginas de prueba.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Servir páginas de prueba
         run: |
           python3 -m http.server 8080 --directory test/fixtures &

@@ -15,6 +15,10 @@ vi.mock('playwright', () => {
         const html = readFileSync(new URL(`./fixtures/${archivo}`, import.meta.url), 'utf8');
         dom = new JSDOM(html, { runScripts: 'outside-only', pretendToBeVisual: true });
       },
+      async waitForLoadState() {
+        throw new Error('Timeout 10000ms exceeded.'); // simula una SPA que nunca queda quieta
+      },
+      async waitForTimeout() {},
       async addScriptTag({ content }: { content: string }) {
         dom.window.eval(content);
       },

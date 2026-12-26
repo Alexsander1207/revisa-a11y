@@ -26,7 +26,15 @@ export async function correrAxeEnVentana(win, { locale, etiquetas }) {
     });
 }
 export async function escanearUrl(pagina, url, params, timeoutMs = 60_000) {
-    await pagina.goto(url, { waitUntil: 'networkidle', timeout: timeoutMs });
+    await pagina.goto(url, { waitUntil: 'load', timeout: timeoutMs });
+    // Muchas SPA nunca quedan sin tráfico (cámara, PWA, sondeos): esperamos un rato y seguimos.
+    try {
+        await pagina.waitForLoadState('networkidle', { timeout: 10_000 });
+    }
+    catch {
+        // Sin red quieta tras 10 s: revisamos igual.
+    }
+    await pagina.waitForTimeout(1_000);
     await pagina.addScriptTag({ content: codigoAxe() });
     return pagina.evaluate(async ({ locale, etiquetas }) => {
         const w = window;
