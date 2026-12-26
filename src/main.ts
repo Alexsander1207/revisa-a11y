@@ -111,6 +111,7 @@ export async function ejecutar(): Promise<void> {
         core.info(`Revisando ${url}…`);
         const r = await escanearUrl(pagina, url, params);
         paginas.push({ url, violaciones: r.violations, aprobadas: r.passes.length });
+        core.info(`  ${r.violations.length} reglas incumplidas, ${r.passes.length} reglas pasaron.`);
       } catch (err) {
         const mensaje = (err as Error).message.split('\n')[0];
         core.warning(`No pude revisar ${url}: ${mensaje}`);

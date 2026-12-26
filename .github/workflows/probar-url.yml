@@ -7,6 +7,10 @@ on:
         description: 'URL o URLs a revisar'
         required: true
         default: 'https://matricula-accesible-uncp.vercel.app/'
+      buenas-practicas:
+        description: 'Incluir buenas prácticas'
+        required: false
+        default: 'false'
 
 permissions:
   contents: read
@@ -22,11 +26,13 @@ jobs:
           urls: ${{ inputs.urls }}
           comentar: 'false'
           fallar-desde: none
+          buenas-practicas: ${{ inputs.buenas-practicas }}
       - name: Mostrar resultado
         run: |
           echo "Total: ${{ steps.revisar.outputs.total }}"
           echo "Críticos: ${{ steps.revisar.outputs.criticos }}"
           echo "Graves: ${{ steps.revisar.outputs.graves }}"
+          jq -r '.[] | "\(.url) | aprobadas=\(.aprobadas) | error=\(.error) | " + ([.violaciones[] | "\(.impact):\(.id)x\(.nodes|length)"] | join(", "))' "${{ steps.revisar.outputs.reporte }}"
       - uses: actions/upload-artifact@v4
         with:
           name: reporte-accesibilidad
