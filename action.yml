@@ -1,0 +1,76 @@
+name: 'revisa-a11y'
+description: 'Revisa la accesibilidad (WCAG) de tu web en cada PR y explica en español cómo arreglar cada error.'
+author: 'Alexsander1207'
+branding:
+  icon: 'eye'
+  color: 'blue'
+
+inputs:
+  urls:
+    description: 'URL o URLs a revisar, una por línea o separadas por coma (por ejemplo, la vista previa de Vercel).'
+    required: true
+  nivel-wcag:
+    description: 'Nivel WCAG a revisar: A o AA.'
+    required: false
+    default: 'AA'
+  fallar-desde:
+    description: 'Severidad mínima que hace fallar el check: critical, serious, moderate, minor o none.'
+    required: false
+    default: 'serious'
+  buenas-practicas:
+    description: 'Incluir también las buenas prácticas de axe que no son WCAG.'
+    required: false
+    default: 'false'
+  comentar:
+    description: 'Dejar (o actualizar) un comentario con el reporte en el PR.'
+    required: false
+    default: 'true'
+  pr:
+    description: 'Número del PR a comentar. Si lo dejas vacío, se toma del evento o del commit desplegado.'
+    required: false
+    default: ''
+  token:
+    description: 'Token para comentar en el PR.'
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  total:
+    description: 'Total de reglas incumplidas.'
+    value: ${{ steps.revisar.outputs.total }}
+  criticos:
+    description: 'Reglas incumplidas de severidad crítica.'
+    value: ${{ steps.revisar.outputs.criticos }}
+  graves:
+    description: 'Reglas incumplidas de severidad grave.'
+    value: ${{ steps.revisar.outputs.graves }}
+  reporte:
+    description: 'Ruta al reporte completo en JSON.'
+    value: ${{ steps.revisar.outputs.reporte }}
+
+runs:
+  using: 'composite'
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+    - name: Instalar dependencias
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: npm ci --omit=dev --no-audit --no-fund
+    - name: Instalar Chromium
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: npx playwright install --with-deps chromium
+    - name: Revisar accesibilidad
+      id: revisar
+      shell: bash
+      run: node "${{ github.action_path }}/dist/index.js"
+      env:
+        INPUT_URLS: ${{ inputs.urls }}
+        INPUT_NIVEL-WCAG: ${{ inputs.nivel-wcag }}
+        INPUT_FALLAR-DESDE: ${{ inputs.fallar-desde }}
+        INPUT_BUENAS-PRACTICAS: ${{ inputs.buenas-practicas }}
+        INPUT_COMENTAR: ${{ inputs.comentar }}
+        INPUT_PR: ${{ inputs.pr }}
+        INPUT_TOKEN: ${{ inputs.token }}

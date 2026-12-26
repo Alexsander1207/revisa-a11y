@@ -1,0 +1,22 @@
+# Copia este archivo en .github/workflows/accesibilidad.yml de tu proyecto.
+# Revisa la vista previa que Vercel despliega para cada PR.
+name: Accesibilidad
+
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  revisar:
+    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Preview'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: Alexsander1207/revisa-a11y@v0
+        with:
+          urls: |
+            ${{ github.event.deployment_status.environment_url }}
+            ${{ github.event.deployment_status.environment_url }}/cursos
+          fallar-desde: serious

@@ -1,0 +1,38 @@
+{
+  "name": "revisa-a11y",
+  "version": "1.0.0",
+  "description": "Revisa la accesibilidad (WCAG) de tu web en cada PR y explica en español cómo arreglar cada error.",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "keywords": [
+    "github-action",
+    "accesibilidad",
+    "a11y",
+    "wcag",
+    "axe-core",
+    "español"
+  ],
+  "author": "Alexsander1207",
+  "license": "MIT",
+  "dependencies": {
+    "@actions/core": "^3.0.1",
+    "@actions/github": "^9.1.1",
+    "axe-core": "^4.14.1",
+    "playwright": "^1.66.1"
+  },
+  "devDependencies": {
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^26.6.12",
+    "jsdom": "^31.3.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  }
+}

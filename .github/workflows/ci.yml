@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: dist/ está al día
+        run: |
+          npm run build
+          git diff --exit-code dist/ || (echo "Corre npm run build y sube dist/" && exit 1)
+
+  autoprueba:
+    # Corre la propia Action en Chromium real contra las páginas de prueba.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Servir páginas de prueba
+        run: |
+          python3 -m http.server 8080 --directory test/fixtures &
+          sleep 2
+      - name: Página con errores (no debe tumbar el job)
+        id: errores
+        uses: ./
+        with:
+          urls: http://localhost:8080/con-errores.html
+          fallar-desde: none
+      - name: Página limpia (debe pasar)
+        uses: ./
+        with:
+          urls: http://localhost:8080/limpia.html
+          comentar: 'false'
+      - name: Comprobar que detectó los errores
+        run: |
+          echo "Total: ${{ steps.errores.outputs.total }}"
+          test "${{ steps.errores.outputs.total }}" -ge 6

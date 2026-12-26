@@ -1,0 +1,68 @@
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import type { AxeResults, Locale } from 'axe-core';
+
+const require = createRequire(import.meta.url);
+
+export type NivelWcag = 'A' | 'AA';
+
+/** Etiquetas de axe-core que corresponden a cada nivel WCAG. */
+export function etiquetasPara(nivel: NivelWcag, buenasPracticas: boolean): string[] {
+  const a = ['wcag2a', 'wcag21a', 'wcag22a'];
+  const aa = ['wcag2aa', 'wcag21aa', 'wcag22aa'];
+  const etiquetas = nivel === 'A' ? a : [...a, ...aa];
+  return buenasPracticas ? [...etiquetas, 'best-practice'] : etiquetas;
+}
+
+export function codigoAxe(): string {
+  return readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
+}
+
+export function localeEs(): Locale {
+  return JSON.parse(readFileSync(require.resolve('axe-core/locales/es.json'), 'utf8')) as Locale;
+}
+
+export interface ParametrosAxe {
+  locale: Locale;
+  etiquetas: string[];
+}
+
+/**
+ * Corre dentro de la página. Se pasa a page.evaluate o se llama con el window de jsdom,
+ * así que no puede usar nada de fuera de su propio cuerpo.
+ */
+export async function correrAxeEnVentana(
+  win: { axe: typeof import('axe-core'); document: Document },
+  { locale, etiquetas }: ParametrosAxe,
+): Promise<AxeResults> {
+  win.axe.configure({ locale });
+  return win.axe.run(win.document, {
+    runOnly: { type: 'tag', values: etiquetas },
+    resultTypes: ['violations'],
+  });
+}
+
+/** Página mínima que necesitamos de Playwright (facilita los tests). */
+export interface PaginaNavegador {
+  goto(url: string, op: { waitUntil: 'networkidle'; timeout: number }): Promise<unknown>;
+  addScriptTag(op: { content: string }): Promise<unknown>;
+  evaluate<R, A>(fn: (arg: A) => R | Promise<R>, arg: A): Promise<R>;
+}
+
+export async function escanearUrl(
+  pagina: PaginaNavegador,
+  url: string,
+  params: ParametrosAxe,
+  timeoutMs = 60_000,
+): Promise<AxeResults> {
+  await pagina.goto(url, { waitUntil: 'networkidle', timeout: timeoutMs });
+  await pagina.addScriptTag({ content: codigoAxe() });
+  return pagina.evaluate(async ({ locale, etiquetas }: ParametrosAxe) => {
+    const w = window as unknown as { axe: typeof import('axe-core') };
+    w.axe.configure({ locale });
+    return w.axe.run(document, {
+      runOnly: { type: 'tag', values: etiquetas },
+      resultTypes: ['violations'],
+    });
+  }, params);
+}

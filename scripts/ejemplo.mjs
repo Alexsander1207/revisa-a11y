@@ -1,0 +1,12 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { JSDOM } from 'jsdom';
+const dir = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
+const { codigoAxe, correrAxeEnVentana, etiquetasPara, localeEs } = await import(dir + '/dist/escaneo.js');
+const { construirComentario } = await import(dir + '/dist/reporte.js');
+const html = readFileSync(dir + '/test/fixtures/con-errores.html', 'utf8');
+const dom = new JSDOM(html, { runScripts: 'outside-only', pretendToBeVisual: true });
+dom.window.eval(codigoAxe());
+const r = await correrAxeEnVentana(dom.window, { locale: localeEs(), etiquetas: etiquetasPara('AA', false) });
+const md = construirComentario([{ url: 'https://mi-proyecto-git-mi-rama.vercel.app/', violaciones: r.violations, aprobadas: r.passes.length }], { nivel: 'AA', fallarDesde: 'serious' });
+writeFileSync(dir + '/docs/ejemplo-comentario.md', md + '\n');
+console.log(md.length, r.violations.map(v=>v.id).join(','));

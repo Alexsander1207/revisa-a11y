@@ -1,0 +1,23 @@
+name: Probar una URL
+
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: 'URL o URLs a revisar'
+        required: true
+        default: 'https://matricula-accesible-uncp.vercel.app/'
+
+permissions:
+  contents: read
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        with:
+          urls: ${{ inputs.urls }}
+          comentar: 'false'
+          fallar-desde: none
