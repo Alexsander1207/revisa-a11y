@@ -109,7 +109,11 @@ export async function ejecutar(): Promise<void> {
       const pagina = await contexto.newPage();
       try {
         core.info(`Revisando ${url}…`);
-        const r = await escanearUrl(pagina, url, params);
+        const { resultados: r, info } = await escanearUrl(pagina, url, params);
+        core.info(`  Título: "${info.titulo}" · h1: "${info.h1}" · ${info.elementos} elementos en el body.`);
+        if (info.elementos < 10) {
+          core.warning(`${url} tiene solo ${info.elementos} elementos: ¿la página terminó de cargar? El resultado puede no ser real.`);
+        }
         paginas.push({ url, violaciones: r.violations, aprobadas: r.passes.length });
         core.info(`  ${r.violations.length} reglas incumplidas, ${r.passes.length} reglas pasaron.`);
       } catch (err) {

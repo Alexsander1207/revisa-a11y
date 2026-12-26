@@ -42,6 +42,12 @@ export async function correrAxeEnVentana(
   });
 }
 
+export interface InfoPagina {
+  titulo: string;
+  elementos: number;
+  h1: string;
+}
+
 /** Página mínima que necesitamos de Playwright (facilita los tests). */
 export interface PaginaNavegador {
   goto(url: string, op: { waitUntil: 'load'; timeout: number }): Promise<unknown>;
@@ -56,7 +62,7 @@ export async function escanearUrl(
   url: string,
   params: ParametrosAxe,
   timeoutMs = 60_000,
-): Promise<AxeResults> {
+): Promise<{ resultados: AxeResults; info: InfoPagina }> {
   await pagina.goto(url, { waitUntil: 'load', timeout: timeoutMs });
   // Muchas SPA nunca quedan sin tráfico (cámara, PWA, sondeos): esperamos un rato y seguimos.
   try {
@@ -65,8 +71,13 @@ export async function escanearUrl(
     // Sin red quieta tras 10 s: revisamos igual.
   }
   await pagina.waitForTimeout(1_000);
+  const info = await pagina.evaluate(() => ({
+    titulo: document.title,
+    elementos: document.body ? document.body.querySelectorAll('*').length : 0,
+    h1: document.querySelector('h1')?.textContent?.trim() ?? '',
+  }), undefined);
   await pagina.addScriptTag({ content: codigoAxe() });
-  return pagina.evaluate(async ({ locale, etiquetas }: ParametrosAxe) => {
+  const resultados = await pagina.evaluate(async ({ locale, etiquetas }: ParametrosAxe) => {
     const w = window as unknown as { axe: typeof import('axe-core') };
     w.axe.configure({ locale });
     return w.axe.run(document, {
@@ -74,4 +85,5 @@ export async function escanearUrl(
       resultTypes: ['violations'],
     });
   }, params);
+  return { resultados, info };
 }

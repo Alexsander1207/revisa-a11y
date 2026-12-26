@@ -35,8 +35,13 @@ export async function escanearUrl(pagina, url, params, timeoutMs = 60_000) {
         // Sin red quieta tras 10 s: revisamos igual.
     }
     await pagina.waitForTimeout(1_000);
+    const info = await pagina.evaluate(() => ({
+        titulo: document.title,
+        elementos: document.body ? document.body.querySelectorAll('*').length : 0,
+        h1: document.querySelector('h1')?.textContent?.trim() ?? '',
+    }), undefined);
     await pagina.addScriptTag({ content: codigoAxe() });
-    return pagina.evaluate(async ({ locale, etiquetas }) => {
+    const resultados = await pagina.evaluate(async ({ locale, etiquetas }) => {
         const w = window;
         w.axe.configure({ locale });
         return w.axe.run(document, {
@@ -44,4 +49,5 @@ export async function escanearUrl(pagina, url, params, timeoutMs = 60_000) {
             resultTypes: ['violations'],
         });
     }, params);
+    return { resultados, info };
 }
