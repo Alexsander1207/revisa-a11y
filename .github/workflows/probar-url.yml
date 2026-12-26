@@ -33,7 +33,7 @@ jobs:
           echo "Críticos: ${{ steps.revisar.outputs.criticos }}"
           echo "Graves: ${{ steps.revisar.outputs.graves }}"
           jq -r '.[] | "\(.url) | aprobadas=\(.aprobadas) | error=\(.error) | " + ([.violaciones[] | "\(.impact):\(.id)x\(.nodes|length)"] | join(", "))' "${{ steps.revisar.outputs.reporte }}"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: reporte-accesibilidad
           path: ${{ steps.revisar.outputs.reporte }}
