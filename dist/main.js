@@ -94,7 +94,8 @@ export async function ejecutar() {
     const paginas = [];
     const navegador = await chromium.launch();
     try {
-        const contexto = await navegador.newContext({ locale: 'es-PE' });
+        // bypassCSP: sitios con Content-Security-Policy estricta bloquean el script de axe que inyectamos.
+        const contexto = await navegador.newContext({ locale: 'es-PE', bypassCSP: true });
         for (const url of e.urls) {
             const pagina = await contexto.newPage();
             try {
@@ -103,7 +104,9 @@ export async function ejecutar() {
                 paginas.push({ url, violaciones: r.violations, aprobadas: r.passes.length });
             }
             catch (err) {
-                paginas.push({ url, violaciones: [], aprobadas: 0, error: err.message.split('\n')[0] });
+                const mensaje = err.message.split('\n')[0];
+                core.warning(`No pude revisar ${url}: ${mensaje}`);
+                paginas.push({ url, violaciones: [], aprobadas: 0, error: mensaje });
             }
             finally {
                 await pagina.close();
