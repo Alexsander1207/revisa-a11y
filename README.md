@@ -84,7 +84,7 @@ jobs:
   revisar:
     runs-on: ubuntu-latest
     steps:
-      - uses: Alexsander1207/revisa-a11y@v0
+      - uses: Alexsander1207/revisa-a11y@v0.1.0
         with:
           urls: https://mi-sitio.pe
 ```
