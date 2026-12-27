@@ -6,15 +6,63 @@ Usa [axe-core](https://github.com/dequelabs/axe-core) en Chromium real (Playwrig
 
 > *English summary below.*
 
-## Qué deja en tu PR
+## Ejemplo en 10 segundos
 
-Un solo comentario que se actualiza en cada push, con:
+Esta página tiene errores puestos a propósito (versión resumida de [test/fixtures/con-errores.html](test/fixtures/con-errores.html)):
 
-- Un resumen por severidad (crítico, grave, moderado, menor).
-- Por cada regla incumplida: **por qué importa**, **cómo arreglarlo**, un **ejemplo** corregido y los elementos donde ocurre.
-- Si el check pasa o falla, y por qué.
+```html
+<html>                                    <!-- sin lang -->
+  <title></title>                         <!-- título vacío -->
+  <img src="logo.png">                    <!-- sin texto alternativo -->
+  <input type="text" name="dni">          <!-- sin etiqueta -->
+  <select name="ciclo">…</select>         <!-- sin nombre -->
+  <button type="submit"><svg/></button>   <!-- botón sin texto -->
+  <a href="/ayuda"></a>                   <!-- enlace vacío -->
+```
 
-Mira un [ejemplo de comentario](docs/ejemplo-comentario.md).
+Y este es el comentario que revisa-a11y deja en el PR (recortado):
+
+> ❌ Encontré **7** reglas incumplidas de WCAG AA en 1 página. El check falla porque hay errores de severidad 🟠 Grave o más.
+>
+> | Severidad | Reglas incumplidas |
+> |---|---|
+> | 🔴 Crítico | 4 |
+> | 🟠 Grave | 3 |
+> | 🟡 Moderado | 0 |
+> | ⚪ Menor | 0 |
+>
+> <details open>
+> <summary>🔴 Crítico · Las imágenes deben tener texto alternativo <code>image-alt</code> · 1 elemento</summary>
+>
+> **Por qué importa:** Un lector de pantalla no puede describir una imagen sin texto alternativo, así que la persona ciega se pierde su contenido.
+>
+> **Cómo arreglarlo:** Agrega alt con lo que la imagen comunica. Si es decorativa, usa alt="" para que se ignore.
+>
+> ```html
+> <img src="logo.png" alt="Universidad Nacional del Centro del Perú">
+> <img src="adorno.svg" alt="">
+> ```
+>
+> **Dónde está:** `img` → `<img src="logo.png">`
+>
+> </details>
+>
+> <details>
+> <summary>🔴 Crítico · Los botones deben tener texto discernible <code>button-name</code> · 1 elemento</summary>
+>
+> **Por qué importa:** Un botón sin nombre se anuncia solo como "botón": nadie sabe qué hace al presionarlo.
+>
+> **Cómo arreglarlo:** Pon texto dentro del botón. Si solo tiene un ícono, agrega aria-label.
+>
+> ```html
+> <button aria-label="Cerrar menú"><svg aria-hidden="true">…</svg></button>
+> ```
+>
+> </details>
+>
+> …y 5 reglas más, cada una con su explicación y ejemplo.
+
+El comentario completo está en [docs/ejemplo-comentario.md](docs/ejemplo-comentario.md), y el CI de este repo lo genera en cada push contra esa misma página, en Chromium real.
 
 ## Qué la diferencia
 
